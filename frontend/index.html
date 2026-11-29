@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Congregation Core Dashboard</title>
+    <style>
+        :root {
+            --bg: #f4f6f8;
+            --card: #ffffff;
+            --text: #333;
+            --primary: #2c3e50;
+            --accent: #3498db;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        h1 { margin: 0; font-size: 1.8rem; color: var(--primary); }
+        .card { background: var(--card); padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .form-group { display: flex; gap: 10px; margin-bottom: 15px; }
+        input {
+            flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem;
+        }
+        button {
+            background: var(--accent); color: white; border: none; padding: 10px 20px;
+            border-radius: 4px; font-size: 1rem; cursor: pointer; font-weight: bold;
+        }
+        button:hover { background: #2980b9; }
+        ul { list-style: none; padding: 0; margin: 0; }
+        li {
+            padding: 15px; border-bottom: 1px solid #eee; display: flex;
+            justify-content: space-between; align-items: center;
+        }
+        li:last-child { border-bottom: none; }
+        .person-info { display: flex; flex-direction: column; }
+        .person-name { font-weight: bold; font-size: 1.1rem; }
+        .person-meta { font-size: 0.85rem; color: #777; margin-top: 4px; }
+        .badge { background: #e0f2fe; color: #0284c7; padding: 4px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Congregation Core</h1>
+            <span class="badge">API Connected</span>
+        </header>
+
+        <div class="card">
+            <h2>Add Person</h2>
+            <form id="add-person-form">
+                <div class="form-group">
+                    <input type="text" id="first_name" placeholder="First Name" required>
+                    <input type="text" id="last_name" placeholder="Last Name" required>
+                    <button type="submit">Add</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Directory</h2>
+            <ul id="people-list">
+                <li>Loading...</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Hardcoded to the local API for now
+        const API_URL = 'http://127.0.0.1:8000';
+
+        async function fetchPeople() {
+            try {
+                const response = await fetch(`${API_URL}/people`);
+                const people = await response.json();
+                const list = document.getElementById('people-list');
+                
+                if (people.length === 0) {
+                    list.innerHTML = '<li>No people found. Add one above.</li>';
+                    return;
+                }
+
+                list.innerHTML = people.map(person => `
+                    <li>
+                        <div class="person-info">
+                            <span class="person-name">${person.first_name} ${person.last_name}</span>
+                            <span class="person-meta">${person.email || 'No email'} • ${person.membership_status}</span>
+                        </div>
+                        <span class="badge">${person.id.split('-')[0]}</span>
+                    </li>
+                `).join('');
+            } catch (error) {
+                console.error('Error fetching people:', error);
+                document.getElementById('people-list').innerHTML = '<li>Error connecting to API.</li>';
+            }
+        }
+
+        document.getElementById('add-person-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const firstName = document.getElementById('first_name').value;
+            const lastName = document.getElementById('last_name').value;
+
+            try {
+                await fetch(`${API_URL}/people`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        first_name: firstName,
+                        last_name: lastName,
+                        membership_status: 'visitor'
+                    })
+                });
+                document.getElementById('first_name').value = '';
+                document.getElementById('last_name').value = '';
+                fetchPeople();
+            } catch (error) {
+                console.error('Error adding person:', error);
+            }
+        });
+
+        // Load initial data
+        fetchPeople();
+    </script>
+</body>
+</html>
