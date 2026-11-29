@@ -16,7 +16,8 @@ person_group = Table(
 
 class Person(Base):
     __tablename__ = "people"
-    id: Mapped[str] = mapped_column(String, primary_key=True, default=_uuid)
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
     first_name: Mapped[str] = mapped_column(String(100), nullable=False)
     last_name: Mapped[str] = mapped_column(String(100), nullable=False)
     email: Mapped[str | None] = mapped_column(String(255), unique=True)
@@ -24,8 +25,16 @@ class Person(Base):
     membership_status: Mapped[str] = mapped_column(String(30), default="visitor")
     joined_on: Mapped[date | None] = mapped_column(Date)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
-    groups: Mapped[list["Group"]] = relationship(secondary=person_group, back_populates="members")
-    attendance: Mapped[list["AttendanceRecord"]] = relationship(back_populates="person", cascade="all, delete-orphan")
+
+    groups: Mapped[list["Group"]] = relationship(
+        secondary=person_group, back_populates="members"
+    )
+    attendance: Mapped[list["AttendanceRecord"]] = relationship(
+        back_populates="person", cascade="all, delete-orphan"
+    )
+    donations: Mapped[list["Donation"]] = relationship(
+        back_populates="person", cascade="all, delete-orphan"
+    )
 
 class Group(Base):
     __tablename__ = "groups"
