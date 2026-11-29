@@ -44,3 +44,17 @@ class AttendanceRecord(Base):
     event_name: Mapped[str] = mapped_column(String(150), default="service")
     present: Mapped[bool] = mapped_column(default=True)
     person: Mapped[Person] = relationship(back_populates="attendance")
+
+class Donation(Base):
+    __tablename__ = "donations"
+    
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    person_id: Mapped[str] = mapped_column(String, ForeignKey("people.id", ondelete="CASCADE"), nullable=False)
+    amount: Mapped[float] = mapped_column(nullable=False)
+    fund: Mapped[str] = mapped_column(String(100), default="General")
+    date: Mapped[date] = mapped_column(Date, nullable=False)
+    transaction_id: Mapped[str | None] = mapped_column(String(100))
+    
+    person: Mapped["Person"] = relationship(back_populates="donations")
+
+# Add the relationship to the Person model using sed

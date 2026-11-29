@@ -57,3 +57,25 @@ class AttendanceOut(BaseModel):
 
     class Config:
         orm_mode = True
+
+class DonationCreate(BaseModel):
+    person_id: str
+    amount: float = Field(..., gt=0)
+    fund: str = "General"
+    date: date
+    transaction_id: str | None = None
+
+class DonationOut(BaseModel):
+    id: str
+    person_id: str
+    amount: float
+    fund: str
+    date: date
+    transaction_id: str | None = None
+
+    class Config:
+        orm_mode = True
+
+class GivingSummary(BaseModel):
+    total: float
+    count: int
