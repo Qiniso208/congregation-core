@@ -23,7 +23,7 @@ def list_attendance(
 
 @router.post("", response_model=AttendanceOut, status_code=status.HTTP_201_CREATED)
 def record_attendance(payload: AttendanceCreate, db: Session = Depends(get_db)):
-    record = AttendanceRecord(**payload.model_dump())
+    record = AttendanceRecord(**payload.dict())
     db.add(record)
     db.commit()
     db.refresh(record)

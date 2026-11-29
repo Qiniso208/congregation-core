@@ -13,7 +13,7 @@ def list_groups(db: Session = Depends(get_db)):
 
 @router.post("", response_model=GroupOut, status_code=status.HTTP_201_CREATED)
 def create_group(payload: GroupCreate, db: Session = Depends(get_db)):
-    group = Group(**payload.model_dump())
+    group = Group(**payload.dict())
     db.add(group)
     db.commit()
     db.refresh(group)

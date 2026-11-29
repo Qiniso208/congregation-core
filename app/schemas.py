@@ -1,10 +1,10 @@
 from datetime import date, datetime
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, Field
 
 class PersonBase(BaseModel):
     first_name: str = Field(..., max_length=100)
     last_name: str = Field(..., max_length=100)
-    email: EmailStr | None = None
+    email: str | None = None
     phone: str | None = None
     membership_status: str = "visitor"
     joined_on: date | None = None
@@ -15,23 +15,27 @@ class PersonCreate(PersonBase):
 class PersonUpdate(BaseModel):
     first_name: str | None = None
     last_name: str | None = None
-    email: EmailStr | None = None
+    email: str | None = None
     phone: str | None = None
     membership_status: str | None = None
     joined_on: date | None = None
 
 class GroupOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
     id: str
     name: str
     kind: str
     description: str | None = None
 
+    class Config:
+        orm_mode = True
+
 class PersonOut(PersonBase):
-    model_config = ConfigDict(from_attributes=True)
     id: str
     created_at: datetime
     groups: list[GroupOut] = []
+
+    class Config:
+        orm_mode = True
 
 class GroupCreate(BaseModel):
     name: str = Field(..., max_length=150)
@@ -45,9 +49,11 @@ class AttendanceCreate(BaseModel):
     present: bool = True
 
 class AttendanceOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
     id: str
     person_id: str
     service_date: date
     event_name: str
     present: bool
+
+    class Config:
+        orm_mode = True

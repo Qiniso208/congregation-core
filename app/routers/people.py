@@ -14,7 +14,7 @@ def list_people(db: Session = Depends(get_db), limit: int = 100, offset: int = 0
 
 @router.post("", response_model=PersonOut, status_code=status.HTTP_201_CREATED)
 def create_person(payload: PersonCreate, db: Session = Depends(get_db)):
-    person = Person(**payload.model_dump())
+    person = Person(**payload.dict())
     db.add(person)
     db.commit()
     db.refresh(person)
@@ -32,7 +32,7 @@ def update_person(person_id: str, payload: PersonUpdate, db: Session = Depends(g
     person = db.get(Person, person_id)
     if not person:
         raise HTTPException(status_code=404, detail="Person not found")
-    for field, value in payload.model_dump(exclude_unset=True).items():
+    for field, value in payload.dict(exclude_unset=True).items():
         setattr(person, field, value)
     db.commit()
     db.refresh(person)
